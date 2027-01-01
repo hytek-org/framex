@@ -43,6 +43,7 @@ class DispatchWebhookJob implements ShouldQueue
         $startTime = microtime(true);
         $statusCode = 0;
         $responseBody = null;
+        $failure = null;
 
         try {
             $response = Http::timeout(10)
@@ -58,9 +59,14 @@ class DispatchWebhookJob implements ShouldQueue
 
             $statusCode = $response->status();
             $responseBody = Str::limit($response->body(), 2000);
+
+            if ($statusCode >= 500) {
+                $failure = new \RuntimeException("Webhook recipient returned HTTP {$statusCode}.");
+            }
         } catch (Throwable $e) {
             $statusCode = 500;
-            $responseBody = $e->getMessage();
+            $responseBody = 'Webhook request failed before a response was received.';
+            $failure = new \RuntimeException($responseBody);
         }
 
         $durationMs = (int) round((microtime(true) - $startTime) * 1000);
@@ -76,5 +82,9 @@ class DispatchWebhookJob implements ShouldQueue
             'duration_ms' => $durationMs,
             'delivered_at' => now(),
         ]);
+
+        if ($failure !== null) {
+            throw $failure;
+        }
     }
 }

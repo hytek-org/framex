@@ -37,10 +37,10 @@ class FrameXDoctorCommand extends Command
 
         // 1. PHP Version
         $phpVersion = PHP_VERSION;
-        $phpPass = version_compare($phpVersion, '8.2.0', '>=');
+        $phpPass = version_compare($phpVersion, '8.3.0', '>=');
         $checks[] = [
             'Environment',
-            'PHP Version (>= 8.2)',
+            'PHP Version (>= 8.3)',
             $phpPass ? "<fg=green>PASS ({$phpVersion})</>" : "<fg=red>FAIL ({$phpVersion})</>",
         ];
         if (! $phpPass) {
@@ -73,7 +73,7 @@ class FrameXDoctorCommand extends Command
             $dbPass = true;
             $dbMsg = "<fg=green>CONNECTED ({$dbDriver})</>";
         } catch (Exception $e) {
-            $dbMsg = "<fg=red>ERROR: {$e->getMessage()}</>";
+            $dbMsg = '<fg=red>FAILED (verify database configuration and connectivity)</>';
             $issues++;
         }
         $checks[] = ['Database', 'Connection Status', $dbMsg];

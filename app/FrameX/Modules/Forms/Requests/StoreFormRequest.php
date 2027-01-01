@@ -75,7 +75,7 @@ class StoreFormRequest extends FormRequest
             'fields.*.options.*' => ['string', 'max:255'],
             'submit_button_text' => ['nullable', 'string', 'max:100'],
             'success_message' => ['nullable', 'string', 'max:1000'],
-            'redirect_url' => ['nullable', 'url', 'max:2048'],
+            'redirect_url' => ['nullable', 'url:http,https', 'max:2048'],
             'is_active' => ['boolean'],
             'notify_team' => ['boolean'],
         ];

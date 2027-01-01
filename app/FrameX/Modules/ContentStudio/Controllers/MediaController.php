@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -84,7 +85,9 @@ class MediaController extends Controller
         return Inertia::render('manage/media/index', [
             'media' => $media,
             'folders' => $folders,
-            'currentFolder' => $folderId ? MediaFolder::find($folderId) : null,
+            'currentFolder' => $folderId
+                ? MediaFolder::where('team_id', $team->id)->find($folderId)
+                : null,
         ]);
     }
 
@@ -97,13 +100,24 @@ class MediaController extends Controller
         $team = $this->getTeam($request);
 
         $validated = $request->validate([
-            'file' => 'required|file|max:20480',
-            'folder_id' => 'nullable|exists:media_folders,id',
+            'file' => [
+                'required',
+                'file',
+                'max:20480',
+                'mimes:jpg,jpeg,png,gif,webp,avif,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,csv,json,zip,mp3,wav,mp4,webm',
+            ],
+            'folder_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('media_folders', 'id')->where(fn ($query) => $query->where('team_id', $team->id)),
+            ],
             'alt_text' => 'nullable|string|max:255',
             'caption' => 'nullable|string|max:1000',
         ]);
 
-        $folder = ! empty($validated['folder_id']) ? MediaFolder::find($validated['folder_id']) : null;
+        $folder = ! empty($validated['folder_id'])
+            ? MediaFolder::where('team_id', $team->id)->find($validated['folder_id'])
+            : null;
 
         $media = $this->mediaService->upload(
             file: $request->file('file'),
@@ -137,7 +151,11 @@ class MediaController extends Controller
         $validated = $request->validate([
             'alt_text' => 'nullable|string|max:255',
             'caption' => 'nullable|string|max:1000',
-            'folder_id' => 'nullable|exists:media_folders,id',
+            'folder_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('media_folders', 'id')->where(fn ($query) => $query->where('team_id', $team->id)),
+            ],
             'focal_point' => 'nullable|array',
             'focal_point.x' => 'nullable|numeric|min:0|max:100',
             'focal_point.y' => 'nullable|numeric|min:0|max:100',
@@ -182,7 +200,11 @@ class MediaController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'parent_id' => 'nullable|exists:media_folders,id',
+            'parent_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('media_folders', 'id')->where(fn ($query) => $query->where('team_id', $team->id)),
+            ],
         ]);
 
         $folder = MediaFolder::create([
