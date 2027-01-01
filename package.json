@@ -86,7 +86,7 @@
         "laravel-echo": "^2.6.5",
         "oxc-transform-react": "^0.156.0",
         "pusher-js": "^8.6.0",
-        "sass-embedded": "^1.108.2",
+        "sass-embedded": "^2.3.0",
         "vite-plus": "1.12.0"
     },
     "optionalDependencies": {
