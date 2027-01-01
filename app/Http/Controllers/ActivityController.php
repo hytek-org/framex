@@ -50,7 +50,7 @@ class ActivityController extends Controller
 
         if (! empty($validated['search'])) {
             $search = trim($validated['search']);
-            $query->where(function (QueryBuilder $q) use ($search): void {
+            $query->where(function (EloquentBuilder|QueryBuilder $q) use ($search): void {
                 $q->where('description', 'like', "%{$search}%")
                     ->orWhere('event', 'like', "%{$search}%");
             });

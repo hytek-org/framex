@@ -109,6 +109,30 @@ test('dispatch webhook job sends signed hmac payload and records delivery log', 
         ->and($delivery->duration_ms)->not->toBeNull();
 });
 
+test('dispatch webhook job logs and rethrows server failures for queue retries', function () {
+    Http::fake([
+        'https://external-api.test/webhook' => Http::response('Upstream unavailable', 500),
+    ]);
+
+    $user = User::factory()->create();
+    $team = $user->currentTeam;
+    $endpoint = WebhookEndpoint::factory()->create([
+        'team_id' => $team->id,
+        'url' => 'https://external-api.test/webhook',
+    ]);
+
+    $job = new DispatchWebhookJob($endpoint, 'content.published', ['title' => 'Test']);
+
+    expect(fn () => $job->handle())->toThrow(RuntimeException::class, 'HTTP 500');
+
+    $this->assertDatabaseHas('webhook_deliveries', [
+        'endpoint_id' => $endpoint->id,
+        'event' => 'content.published',
+        'response_status' => 500,
+        'response_body' => 'Upstream unavailable',
+    ]);
+});
+
 test('user can trigger test ping webhook delivery', function () {
     Http::fake([
         'https://external-api.test/webhook' => Http::response('OK', 200),

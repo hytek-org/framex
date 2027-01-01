@@ -68,7 +68,7 @@ class WebhookController extends Controller
 
         $validated = $request->validate([
             'name' => 'nullable|string|max:255',
-            'url' => 'required|url',
+            'url' => 'required|url:http,https|max:2048',
             'events' => 'required|array|min:1',
             'events.*' => 'string',
             'description' => 'nullable|string',
@@ -98,7 +98,7 @@ class WebhookController extends Controller
 
         $validated = $request->validate([
             'name' => 'nullable|string|max:255',
-            'url' => 'required|url',
+            'url' => 'required|url:http,https|max:2048',
             'events' => 'required|array|min:1',
             'events.*' => 'string',
             'description' => 'nullable|string',

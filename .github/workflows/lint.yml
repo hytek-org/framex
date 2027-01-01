@@ -1,27 +1,29 @@
-name: linter
+name: lint
 
 on:
   push:
     branches:
-      - develop
       - main
-      - master
-      - workos
+      - beta
   pull_request:
     branches:
-      - develop
       - main
-      - master
-      - workos
+      - beta
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: lint-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   quality:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -29,23 +31,32 @@ jobs:
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.4'
+          tools: composer:v2
+          coverage: none
 
-      - name: Install Dependencies
-        run: |
-          composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
-          npm install
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: 'npm'
 
-      - name: Run Pint
-        run: composer lint
+      - name: Validate composer.json
+        run: composer validate --strict
 
-      - name: Format Frontend
-        run: npm run format
+      - name: Install PHP dependencies
+        run: composer install --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
 
-      - name: Lint Frontend
-        run: npm run lint
+      - name: Check PHP formatting (Pint)
+        run: composer lint:check
 
-      # - name: Commit Changes
-      #   uses: stefanzweifel/git-auto-commit-action@v7
-      #   with:
-      #     commit_message: fix code style
-      #     commit_options: '--no-verify'
+      - name: Run static analysis (Larastan)
+        run: composer types:check
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Check frontend formatting and lint (Vite+)
+        run: npm run check
+
+      - name: Check TypeScript types
+        run: npm run types:check

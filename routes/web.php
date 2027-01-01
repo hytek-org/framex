@@ -48,7 +48,9 @@ Route::get('docs/{slug}', [DocumentationController::class, 'show'])->name('docs.
 
 Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('forms/{slug}', [FormSubmissionController::class, 'show'])->name('forms.public.show');
-Route::post('forms/{slug}/submit', [FormSubmissionController::class, 'submit'])->name('forms.submit');
+Route::post('forms/{slug}/submit', [FormSubmissionController::class, 'submit'])
+    ->middleware('throttle:30,1')
+    ->name('forms.submit');
 
 require __DIR__ . '/account.php';
 
