@@ -6,7 +6,7 @@ Security fixes are maintained for the active release branch of FrameX.
 
 | Version | Supported |
 | ------- | --------- |
-| `main` / latest minor release | :white_check_mark: |
+| `1.2.1` (latest minor release) | :white_check_mark: |
 | Older unsupported releases | :x: |
 
 ## Reporting a Vulnerability
